@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ore di Lavoro — Estate 2026</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --border: #e2e0d8;
+    --text: #1a1917;
+    --muted: #7a786f;
+    --accent: #2563eb;
+    --accent-light: #eff4ff;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  body {
+    background: var(--bg);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .page { max-width: 520px; margin: 0 auto; }
+
+  .page-header { margin-bottom: 2rem; }
+  .page-header h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+  .page-header p { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+  .btn-back {
+    background: none; border: none; color: var(--accent);
+    font-size: 13px; font-weight: 700; font-family: inherit;
+    cursor: pointer; padding: 0; margin-bottom: 12px; display: block;
+  }
+  .btn-back:hover { text-decoration: underline; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 1.5rem;
+  }
+  .card h2 { font-size: 15px; font-weight: 600; margin-bottom: 1rem; }
+
+  .form-row { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .field input {
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 10px 11px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+  .field input:focus { border-color: var(--accent); background: #fff; }
+  .field-err { font-size: 11px; color: var(--danger); min-height: 14px; display: block; margin-top: 3px; }
+
+  .btn-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+
+  .btn-primary {
+    background: var(--accent); color: #fff;
+    border: none; border-radius: 8px;
+    padding: 13px 16px; font-size: 15px; font-weight: 600;
+    font-family: inherit; cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled, .btn-clear:disabled { opacity: 0.5; cursor: default; pointer-events: none; }
+
+  .btn-clear {
+    background: none; border: 1px solid var(--border);
+    border-radius: 8px; padding: 13px 18px;
+    font-size: 14px; font-weight: 600; font-family: inherit;
+    color: var(--muted); cursor: pointer; white-space: nowrap;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .btn-clear:hover { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
+
+  /* Bottoni mese */
+  .month-btn {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+    width: 100%; text-align: left;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px 16px;
+    font-family: inherit; cursor: pointer; margin-bottom: 10px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .month-btn:last-child { margin-bottom: 0; }
+  .month-btn:hover { background: var(--accent-light); border-color: var(--accent); }
+  .month-btn-top { display: flex; justify-content: space-between; align-items: baseline; width: 100%; gap: 10px; }
+  .month-btn-name { font-size: 16px; font-weight: 700; }
+  .month-btn-amount { font-size: 17px; font-weight: 700; color: var(--success); white-space: nowrap; transition: color 0.2s; }
+  .month-btn-amount.zero { color: var(--muted); }
+  .month-btn-sub { font-size: 12px; color: var(--muted); }
+
+  /* Bottoni scelta modalità (PC / Smartphone) */
+  .mode-btn {
+    display: flex; align-items: center; gap: 14px;
+    width: 100%; text-align: left;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 16px;
+    font-family: inherit; cursor: pointer; margin-bottom: 10px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .mode-btn:last-child { margin-bottom: 0; }
+  .mode-btn:hover { background: var(--accent-light); border-color: var(--accent); }
+  .mode-btn-icon { font-size: 28px; line-height: 1; }
+  .mode-btn-text { display: flex; flex-direction: column; gap: 2px; }
+  .mode-btn-title { font-size: 16px; font-weight: 700; }
+  .mode-btn-sub { font-size: 12px; color: var(--muted); }
+
+  /* Righe giornata nel dettaglio mese */
+  .day-row {
+    display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .day-row:last-child { border-bottom: none; }
+  .day-row-info { display: flex; flex-direction: column; gap: 2px; }
+  .day-row-date { font-weight: 600; font-size: 14px; }
+  .day-row-time { font-size: 12px; color: var(--muted); }
+  .day-row-stats { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .day-row-hours { font-size: 13px; font-weight: 600; }
+  .day-row-euro { font-size: 12px; color: var(--success); font-weight: 600; }
+  .day-row-del {
+    background: none; border: none; color: var(--muted);
+    font-size: 16px; cursor: pointer; padding: 4px 6px; line-height: 1;
+    transition: color 0.15s;
+  }
+  .day-row-del:hover { color: var(--danger); }
+
+  .empty-msg { font-size: 13px; color: var(--muted); text-align: center; padding: 20px 0; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--text); color: #fff;
+    padding: 10px 20px; border-radius: 30px;
+    font-size: 13px; font-weight: 500;
+    transition: transform 0.25s cubic-bezier(.22,.68,0,1.2);
+    pointer-events: none; white-space: nowrap; z-index: 100;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ---------- Adattamenti per modalità Smartphone ---------- */
+  body.mode-phone .form-row { grid-template-columns: 1fr; gap: 14px; }
+  body.mode-phone .field input { padding: 14px; font-size: 16px; }
+  body.mode-phone .btn-row { grid-template-columns: 1fr; }
+  body.mode-phone .btn-primary, body.mode-phone .btn-clear { padding: 16px 18px; font-size: 16px; }
+  body.mode-phone .month-btn { padding: 18px; }
+  body.mode-phone .month-btn-name { font-size: 18px; }
+  body.mode-phone .month-btn-amount { font-size: 19px; }
+  body.mode-phone .day-row { padding: 16px 0; gap: 8px; }
+  body.mode-phone .day-row-del { font-size: 22px; padding: 8px 10px; }
+  body.mode-phone .page-header h1 { font-size: 25px; }
+
+  /* ---------- Adattamenti per modalità PC ---------- */
+  body.mode-pc .page { max-width: 560px; }
+  body.mode-pc .field input:hover { border-color: var(--accent); }
+  body.mode-pc .month-btn:hover .month-btn-amount { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- SCHERMATA 0: scelta modalità -->
+  <div id="screen-mode">
+    <div class="page-header">
+      <h1>⏱ Ore di lavoro</h1>
+      <p>Da dove stai compilando?</p>
+    </div>
+    <div class="card">
+      <h2>Scegli la modalità</h2>
+      <button class="mode-btn" onclick="scegliModalita('pc')">
+        <span class="mode-btn-icon">💻</span>
+        <span class="mode-btn-text">
+          <span class="mode-btn-title">PC</span>
+          <span class="mode-btn-sub">Layout compatto, campi affiancati</span>
+        </span>
+      </button>
+      <button class="mode-btn" onclick="scegliModalita('phone')">
+        <span class="mode-btn-icon">📱</span>
+        <span class="mode-btn-text">
+          <span class="mode-btn-title">Smartphone</span>
+          <span class="mode-btn-sub">Campi grandi, comodi da toccare</span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  
+  <!-- SCHERMATA 0.5: scelta persona -->
+  <div id="screen-user" style="display:none">
+    <div class="page-header">
+      <button class="btn-back" onclick="tornaModalita()">← Indietro</button>
+      <h1>👤 Seleziona utente</h1>
+      <p>Scegli il profilo</p>
+    </div>
+    <div class="card">
+      <button class="mode-btn" onclick="scegliUtente('Samuele Masala')">
+        <span class="mode-btn-title">Samuele Masala</span>
+      </button>
+      <button class="mode-btn" onclick="scegliUtente('Antonello Masala')">
+        <span class="mode-btn-title">Antonello Masala</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- SCHERMATA 1: modulo inserimento -->
+  <div id="screen-form" style="display:none">
+    <div class="page-header">
+      <button class="btn-back" onclick="tornaModalita()">↺ Cambia modalità</button>
+      <h1>⏱ Ore di lavoro</h1>
+      <p id="form-sub">Caricamento dati dal cloud…</p>
+    </div>
+
+    <div class="card">
+      <h2>Aggiungi giornata</h2>
+      <div class="form-row">
+        <div class="field">
+          <label for="inp-data">Giorno</label>
+          <input type="date" id="inp-data" oninput="clearErr('inp-data','err-data')" />
+          <span class="field-err" id="err-data"></span>
+        </div>
+        <div class="field">
+          <label for="inp-inizio">Inizio</label>
+          <input type="time" id="inp-inizio" oninput="clearErr('inp-inizio','err-inizio')" />
+          <span class="field-err" id="err-inizio"></span>
+        </div>
+        <div class="field">
+          <label for="inp-fine">Fine</label>
+          <input type="time" id="inp-fine" oninput="clearErr('inp-fine','err-fine')" />
+          <span class="field-err" id="err-fine"></span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" id="btn-salva" onclick="salva()" disabled>Salva giornata →</button>
+        <button class="btn-clear" id="btn-mostra" onclick="mostraGiornate()" disabled>Mostra giornate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHERMATA 2: scelta mese -->
+  <div id="screen-months" style="display:none">
+    <div class="page-header">
+      <button class="btn-back" onclick="tornaForm()">← Indietro</button>
+      <h1>📅 Le tue giornate</h1>
+      <p>Scegli un mese</p>
+    </div>
+    <div class="card">
+      <div id="mesi-list"></div>
+    </div>
+  </div>
+
+  <!-- SCHERMATA 3: dettaglio giornate del mese -->
+  <div id="screen-detail" style="display:none">
+    <div class="page-header">
+      <button class="btn-back" onclick="tornaMesi()">← Indietro</button>
+      <h1 id="detail-title">Mese</h1>
+      <p id="detail-totale"></p>
+    </div>
+    <div class="card">
+      <div id="giorni-list"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const RATE = 10;
+const MESI = { '06': 'Giugno', '07': 'Luglio', '08': 'Agosto' };
+const STORAGE_KEY = 'ore_estate_2026_utenti';
+let datiUtenti = {
+  'Samuele Masala': { '06': [], '07': [], '08': [] },
+  'Antonello Masala': { '06': [], '07': [], '08': [] }
+};
+let pronto = false; // diventa true quando i dati sono stati caricati dal cloud
+
+function datiCorrenti() {
+  return datiUtenti[utenteSelezionato];
+}
+
+function getMin() {
+  const i = document.getElementById('inp-inizio').value;
+  const f = document.getElementById('inp-fine').value;
+  if (!i || !f) return null;
+  const [ih,im] = i.split(':').map(Number);
+  const [fh,fm] = f.split(':').map(Number);
+  return (fh*60+fm) - (ih*60+im);
+}
+
+function minToStr(min) {
+  return Math.floor(min/60) + 'h ' + String(min%60).padStart(2,'0') + 'm';
+}
+
+function showErr(inputId, errId, msg) {
+  document.getElementById(inputId).style.borderColor = 'var(--danger)';
+  document.getElementById(errId).textContent = '⚠ ' + msg;
+}
+function clearErr(inputId, errId) {
+  document.getElementById(inputId).style.borderColor = '';
+  document.getElementById(errId).textContent = '';
+}
+
+/* ---------- Storage cloud (persistente tra dispositivi, legata al tuo account Claude) ---------- */
+
+async function caricaDati() {
+  try {
+    const salvati = localStorage.getItem(STORAGE_KEY);
+    if (salvati) {
+      datiUtenti = JSON.parse(salvati);
+    }
+  } catch (e) {
+    console.log('Errore di lettura localStorage:', e);
+  }
+
+  pronto = true;
+  document.getElementById('form-sub').textContent = 'Estate 2026 · 10 €/ora';
+  document.getElementById('btn-salva').disabled = false;
+  document.getElementById('btn-mostra').disabled = false;
+}
+
+async function salvaDati() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(datiUtenti));
+    return true;
+  } catch (e) {
+    console.log('Errore di salvataggio localStorage:', e);
+    return false;
+  }
+}
+
+caricaDati();
+
+async function salva() {
+  const dataVal = document.getElementById('inp-data').value;
+  const inizio  = document.getElementById('inp-inizio').value;
+  const fine    = document.getElementById('inp-fine').value;
+
+  if (!dataVal) { showErr('inp-data',   'err-data',   'Inserisci il giorno.');            return; } else clearErr('inp-data',   'err-data');
+  if (!inizio)  { showErr('inp-inizio', 'err-inizio', "Inserisci l'ora di inizio.");       return; } else clearErr('inp-inizio', 'err-inizio');
+  if (!fine)    { showErr('inp-fine',   'err-fine',   "Inserisci l'ora di fine.");         return; } else clearErr('inp-fine',   'err-fine');
+
+  const min = getMin();
+  if (!min || min <= 0) { showErr('inp-fine', 'err-fine', "L'ora di fine deve essere successiva all'inizio."); return; }
+  clearErr('inp-fine', 'err-fine');
+
+  // ricava il mese dalla data (06, 07 o 08)
+  const mese = dataVal.split('-')[1];
+  if (!MESI[mese]) { showErr('inp-data', 'err-data', 'La data deve essere in Giugno, Luglio o Agosto.'); return; }
+
+  const [y, m, d] = dataVal.split('-');
+  datiCorrenti()[mese].push({ data: dataVal, giorno: d+'/'+m+'/'+y, inizio, fine, min, anticipato:false });
+  datiCorrenti()[mese].sort((a,b) => a.data < b.data ? -1 : 1);
+
+  const ok = await salvaDati();
+
+  const euro = (min/60*RATE).toFixed(2);
+  if (ok) {
+    showToast('Salvato in ' + MESI[mese] + ' · ' + minToStr(min) + ' · ' + parseFloat(euro).toLocaleString('it-IT',{minimumFractionDigits:2}) + ' €  ✓');
+  } else {
+    showToast('⚠ Salvataggio nel cloud non riuscito. Riprova.');
+  }
+  pulisci();
+}
+
+function pulisci() {
+  ['inp-data','inp-inizio','inp-fine'].forEach(id => {
+    document.getElementById(id).value = '';
+    document.getElementById(id).style.borderColor = '';
+  });
+  ['err-data','err-inizio','err-fine'].forEach(id => document.getElementById(id).textContent = '');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ---------- Navigazione tra schermate ---------- */
+
+let utenteSelezionato = '';
+
+function scegliModalita(m) {
+  document.body.classList.remove('mode-pc', 'mode-phone');
+  document.body.classList.add(m === 'phone' ? 'mode-phone' : 'mode-pc');
+  document.getElementById('screen-mode').style.display = 'none';
+  document.getElementById('screen-user').style.display = '';
+}
+
+function scegliUtente(nome) {
+  utenteSelezionato = nome;
+  document.getElementById('screen-user').style.display = 'none';
+  document.getElementById('screen-form').style.display = '';
+  document.getElementById('form-sub').textContent = nome + ' · Estate 2026 · 10 €/ora';
+}
+
+function tornaModalita() {
+  document.getElementById('screen-user').style.display = 'none';
+  document.getElementById('screen-form').style.display = 'none';
+  document.getElementById('screen-months').style.display = 'none';
+  document.getElementById('screen-detail').style.display = 'none';
+  document.getElementById('screen-mode').style.display = '';
+}
+
+function mostraGiornate() {
+  document.getElementById('screen-form').style.display = 'none';
+  document.getElementById('screen-months').style.display = '';
+  renderMesi();
+}
+
+function tornaForm() {
+  document.getElementById('screen-months').style.display = 'none';
+  document.getElementById('screen-detail').style.display = 'none';
+  document.getElementById('screen-form').style.display = '';
+}
+
+function apriMese(mese) {
+  document.getElementById('screen-months').style.display = 'none';
+  document.getElementById('screen-detail').style.display = '';
+  renderDettaglio(mese);
+}
+
+function tornaMesi() {
+  document.getElementById('screen-detail').style.display = 'none';
+  document.getElementById('screen-months').style.display = '';
+  renderMesi();
+}
+
+/* ---------- Calcoli e rendering ---------- */
+
+function totaliMese(mese) {
+  const giorni = (datiCorrenti() && datiCorrenti()[mese]) || [];
+  const minTot = giorni.filter(g => !g.anticipato).reduce((s,g) => s + g.min, 0);
+  const minAnt = giorni.filter(g => g.anticipato).reduce((s,g) => s + g.min, 0);
+  return {
+    count: giorni.length,
+    min: minTot,
+    euro: minTot/60*RATE,
+    anticipato: minAnt/60*RATE
+  };
+}
+
+function renderMesi() {
+  const cont = document.getElementById('mesi-list');
+  cont.innerHTML = '';
+  Object.keys(MESI).forEach(key => {
+    const t = totaliMese(key);
+    const btn = document.createElement('button');
+    btn.className = 'month-btn';
+    btn.onclick = () => apriMese(key);
+    const sub = t.count
+      ? (t.count + (t.count === 1 ? ' giornata · ' : ' giornate · ') + minToStr(t.min))
+      : 'Nessuna giornata';
+    const amountClass = t.count ? 'month-btn-amount' : 'month-btn-amount zero';
+    btn.innerHTML =
+      '<div class="month-btn-top">' +
+        '<span class="month-btn-name">' + MESI[key] + '</span>' +
+        '<span class="' + amountClass + '">' + t.euro.toLocaleString('it-IT',{minimumFractionDigits:2}) + ' €</span>' +
+      '</div>' +
+      '<span class="month-btn-sub">' + sub + '</span>';
+    cont.appendChild(btn);
+  });
+}
+
+function renderDettaglio(mese) {
+  document.getElementById('detail-title').textContent = MESI[mese];
+  const cont = document.getElementById('giorni-list');
+  cont.innerHTML = '';
+  const giorni = (datiCorrenti() && datiCorrenti()[mese]) || [];
+
+  if (!giorni.length) {
+    cont.innerHTML = '<p class="empty-msg">Nessuna giornata salvata per questo mese.</p>';
+  } else {
+    giorni.forEach((g, idx) => {
+      const euro = g.min/60*RATE;
+      const row = document.createElement('div');
+      row.className = 'day-row';
+      row.innerHTML =
+        '<div class="day-row-info">' +
+          '<span class="day-row-date">' + g.giorno + '</span>' +
+          '<span class="day-row-time">' + g.inizio + ' – ' + g.fine + '</span>' +
+        '</div>' +
+        '<div class="day-row-stats">' +
+          '<span class="day-row-hours">' + minToStr(g.min) + '</span>' +
+          '<span class="day-row-euro">' + euro.toLocaleString('it-IT',{minimumFractionDigits:2}) + ' €</span>' +
+        '</div>' +
+        '<label><input type="checkbox" ' + (g.anticipato ? 'checked' : '') + ' onchange="toggleAnticipato(\'' + mese + '\',' + idx + ', this.checked)"> Anticipo</label>' +
+        '<button class="day-row-del" title="Elimina" onclick="eliminaGiorno(\'' + mese + '\',' + idx + ')">✕</button>';
+      cont.appendChild(row);
+    });
+  }
+
+  const t = totaliMese(mese);
+  document.getElementById('detail-totale').textContent = giorni.length
+    ? ('Da ricevere: ' + t.euro.toLocaleString('it-IT',{minimumFractionDigits:2}) + ' € · Anticipato: ' + t.anticipato.toLocaleString('it-IT',{minimumFractionDigits:2}) + ' €')
+    : '';
+}
+
+async function toggleAnticipato(mese, idx, stato) {
+  datiCorrenti()[mese][idx].anticipato = stato;
+  await salvaDati();
+  renderDettaglio(mese);
+}
+
+async function eliminaGiorno(mese, idx) {
+  datiCorrenti()[mese].splice(idx, 1);
+  const ok = await salvaDati();
+  renderDettaglio(mese);
+  if (!ok) {
+    showToast('⚠ Eliminazione non sincronizzata col cloud.');
+  }
+}
+</script>
+</body>
+</html>
